@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reg Intel Monitor</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#123a4a">
+<style>
+:root{--bg:#f3f6f6;--card:#fff;--ink:#132a33;--mute:#566a72;--line:#d3dede;--head:#123a4a;--hit:#ffe08a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1c22;--card:#152830;--ink:#e4eef0;--mute:#9bb1b8;--line:#2a424c;--head:#0a2a37;--hit:#6b5310}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top) + 16px) 16px 12px}h1{margin:0;font:600 22px Georgia,serif}header p{margin:4px 0 0;font-size:13px;opacity:.8}
+nav{display:flex;gap:6px;margin-top:12px}nav button{flex:1;background:none;color:#fff;border:1px solid #ffffff55}nav button[aria-selected=true]{background:#fff;color:#123a4a}
+button,input,select{font:inherit;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+main{max-width:720px;margin:auto;padding:14px 14px calc(env(safe-area-inset-bottom) + 30px)}.row{display:flex;gap:8px}.row>input{flex:1;min-width:0}
+article{background:var(--card);border-bottom:1px solid var(--line);padding:12px}a{color:inherit;font-weight:600}small{display:block;color:var(--mute)}mark{background:var(--hit);color:inherit}
+</style></head><body>
+<header><h1>Regulatory Intelligence Monitor</h1><p id="stamp">Loading updates</p>
+<nav><button data-t="updates">Updates</button><button data-t="products">My products</button><button data-t="sources">Sources</button></nav></header>
+<main id="main"></main>
+<script>
+const SOURCES=[["US FDA","https://www.fda.gov"],["EMA","https://www.ema.europa.eu"],["European Commission","https://health.ec.europa.eu"],["MHRA","https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency"],["PMDA","https://www.pmda.go.jp/english/"],["MHLW","https://www.mhlw.go.jp/english/"],["Health Canada","https://www.canada.ca/en/health-canada.html"],["TGA","https://www.tga.gov.au"],["Swissmedic","https://www.swissmedic.ch"],["CDSCO","https://cdsco.gov.in"],["NMPA","https://english.nmpa.gov.cn"]];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let data=[],tab="updates",q="",auth="",terms=[];
+try{terms=JSON.parse(localStorage.getItem("terms"))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem("terms",JSON.stringify(terms))}catch(e){}};
+const hits=u=>terms.filter(t=>(u.title+" "+u.summary).toLowerCase().includes(t.toLowerCase()));
+const card=u=>{const h=hits(u);return `<article><a href="${/^https?:/.test(u.link)?esc(u.link):"#"}" target="_blank" rel="noopener">${esc(u.title)}</a><small>${esc(u.authority)}, ${esc(u.category)}, ${esc(u.date||"undated")}</small>${h.length?`<mark>Mentions ${esc(h.join(", "))}</mark>`:""}</article>`};
+function list(){const r=data.filter(u=>(!auth||u.authority==auth)&&(u.title+u.summary+u.category).toLowerCase().includes(q.toLowerCase())&&(tab!="products"||hits(u).length));
+$("#list").innerHTML=r.slice(0,150).map(card).join("")||`<p>${!data.length?"No updates yet. Run the “Update feeds” action on GitHub.":tab=="products"&&!terms.length?"Add a product or ingredient name to see matching updates.":"No matching updates."}</p>`}
+function draw(){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t==tab));const m=$("#main");
+if(tab=="sources"){m.innerHTML=SOURCES.map(s=>`<article><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></article>`).join("")+"<p><small>Always verify against the official publication. This tool does not replace regulatory assessment.</small></p>";return}
+if(tab=="updates"){m.innerHTML=`<div class="row"><input id="q" placeholder="Search updates" value="${esc(q)}"><select id="a" aria-label="Authority"><option value="">All</option>${[...new Set(data.map(u=>u.authority))].map(a=>`<option ${a==auth?"selected":""}>${esc(a)}</option>`).join("")}</select></div><div id="list"></div>`;
+$("#q").oninput=e=>{q=e.target.value;list()};$("#a").onchange=e=>{auth=e.target.value;list()}}
+else{q=auth="";m.innerHTML=`<div class="row"><input id="p" placeholder="Product or ingredient"><button id="add">Add</button></div><p>${terms.map((t,i)=>`<button data-i="${i}" aria-label="Remove ${esc(t)}">${esc(t)} ×</button>`).join(" ")}</p><small>Text match on title and summary only. Saved on this device.</small><div id="list"></div>`;
+$("#add").onclick=()=>{const v=$("#p").value.trim();if(v&&!terms.includes(v)){terms.push(v);save();draw()}};
+m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{terms.splice(b.dataset.i,1);save();draw()})}list()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});draw();
+fetch("updates.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{data=j.items;$("#stamp").textContent=j.updated?"Last checked "+j.updated:"Waiting for first update";draw()}).catch(()=>$("#stamp").textContent="Could not load updates");
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
