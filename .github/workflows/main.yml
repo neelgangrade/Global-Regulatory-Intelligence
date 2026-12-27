@@ -1,0 +1,31 @@
+name: Update feeds
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 1 * * *"
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch.py
+      - run: |
+          git config user.name "feed-bot"
+          git config user.email "actions@github.com"
+          git add updates.json
+          git diff --cached --quiet || (git commit -m "Update feeds" && git push)
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  apk:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build-apk.sh
+      - run: gh release create "apk-$GITHUB_RUN_NUMBER" reg-intel.apk --title "Android app" --notes "Install on Android"
+        env:
+          GH_TOKEN: ${{ github.token }}
