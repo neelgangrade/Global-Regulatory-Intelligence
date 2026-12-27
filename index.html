@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Reg Intel</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#123a4a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap">
+<style>
+:root{--bg:#f1f6f7;--card:#fff;--ink:#123a4a;--mute:#526770;--line:#d5e1e4;--pill:#cfe8ee;--hit:#fff3cc;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1b21;--card:#152a33;--ink:#e5eff2;--mute:#9db4bc;--line:#2b444e;--pill:#1f4a57;--hit:#5a4708}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 100px}
+h1,h3{font-family:'Source Serif 4',Georgia,serif;line-height:1.3;margin:0}h3{font-size:17px}a{color:inherit;text-decoration:none}small{display:block;color:var(--mute);margin-top:4px}
+button,input,select,textarea,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 14px;min-height:44px;max-width:100%}
+input,select,textarea{border-radius:12px}.on,.main{background:#123a4a;color:#fff}.main{display:block;width:100%;text-align:center;margin-top:12px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}.hit{background:var(--hit)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.item>div{flex:1;min-width:0}
+.tile{width:64px;height:64px;flex:none;border:0;border-radius:14px;color:#fff;display:grid;place-items:center;font-weight:700}
+.hero{display:block;padding:16px}.hero .tile{width:100%;height:110px;font-size:30px;margin-bottom:12px}
+.g2,.g3,.g7{display:grid;gap:8px;margin-top:12px;grid-template-columns:1fr 1fr}.g2 .tile{width:100%;height:80px}.g3{grid-template-columns:repeat(3,1fr)}.g3 textarea{width:100%;font-size:12px;padding:6px}
+.g7{grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.g7 span{padding:7px 0;border-radius:18px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);background:var(--card);border-top:1px solid var(--line)}
+nav a{flex:1;text-align:center;padding:10px 0;border-radius:24px;font-weight:600;font-size:13px}nav .sel{background:var(--pill)}
+</style></head><body><main id="m"></main><nav id="n"></nav>
+<script>
+const AUTH={"US FDA":["FDA","#2b4c9b","https://www.fda.gov"],"EMA":["EMA","#1d6074","https://www.ema.europa.eu"],"MHRA":["MHRA","#6b3f7c","https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency"],"PMDA":["PMDA","#9a3b3b","https://www.pmda.go.jp/english/"],"Health Canada":["HC","#8a4b00","https://www.canada.ca/en/health-canada.html"],"TGA":["TGA","#216b4a","https://www.tga.gov.au"]};
+const $=s=>document.querySelector(s),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const day=(n=0)=>new Date(Date.now()+n*864e5).toLocaleDateString("en-CA"),pad=n=>String(n).padStart(2,"0");
+let data=[],stamp="Loading updates",terms=load("terms",[]),acts=load("acts",[]),cmp=load("cmp",{}),auth="",q="",st="Open",topic="Stability data",mon=new Date(new Date().setDate(1));
+const hits=u=>terms.filter(t=>(u.title+" "+u.summary).toLowerCase().includes(t.toLowerCase()));
+const tile=u=>{const a=AUTH[u.authority]||[u.authority,"#123a4a"];return `<span class="tile" style="background:${a[1]}">${E(a[0])}</span>`};
+const item=(u,hero)=>{const h=hits(u),t=`<div><h3>${E(u.title)}</h3><small>${E(u.authority)}, ${E(u.date)}, ${E(u.category)}</small>${h.length?`<small class="hit">Matches ${E(h.join(", "))}</small>`:""}</div>`;return `<a class="item${hero?" hero card":""}" href="#a/${data.indexOf(u)}">${hero?tile(u)+t:t+tile(u)}</a>`};
+const list=a=>a.slice(0,80).map(u=>item(u)).join("")||"<p>Nothing here yet.</p>";
+const chip=(t,k,v,on)=>`<button data-${k}="${E(v)}" class="${on?"on":""}">${E(t)}</button>`;
+const head=(t,s)=>`<h1>${t}</h1><small>${s}</small>`;
+const dated=()=>acts.filter(a=>a.due&&a.status!="Closed").sort((a,b)=>a.due.localeCompare(b.due));
+const gcal=a=>{const e=new Date(a.due+"T12:00Z");e.setDate(e.getDate()+1);return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(a.kind+": "+a.title)+"&dates="+a.due.replace(/-/g,"")+"/"+e.toISOString().slice(0,10).replace(/-/g,"")};
+const digest=()=>{const w=data.filter(u=>u.date>=day(-7));return [["Open actions",acts.filter(a=>a.status!="Closed").map(a=>a.title)],["New updates matching your products",w.filter(u=>hits(u).length).map(u=>u.authority+": "+u.title)],["Other new updates",w.filter(u=>!hits(u).length).slice(0,8).map(u=>u.authority+": "+u.title)],["Deadlines in the next 30 days",dated().filter(a=>a.due>=day()&&a.due<=day(30)).map(a=>a.due+": "+a.title)]]};
+const V={
+home(){const l=data.filter(u=>!auth||u.authority==auth);return head("Today",E(stamp))+`<div class="row"><a class="btn" href="#digest">Weekly digest</a></div><div class="row">${["","US FDA","EMA","MHRA"].map(a=>chip(a||"All","auth",a,a==auth)).join("")}</div>`+(l[0]?item(l[0],1)+list(l.slice(1)):list(l))},
+a(i){const u=data[i];if(!u)return head("Update not found","Go back to Home");const h=hits(u);return `<button data-back="1">Back</button><div class="card">${tile(u)}</div>`+head(E(u.title),`${E(u.authority)}, ${E(u.date)}, ${E(u.category)}`)+`<div class="card"><h3>Summary from the feed</h3><p>${E(u.summary||"No summary provided.")}</p></div>${h.length?`<div class="card hit">Matches your products: ${E(h.join(", "))}</div>`:""}<button class="main" data-add="${i}">Add action</button>${/^https?:/.test(u.link)?`<a class="btn main" href="${E(u.link)}" target="_blank" rel="noopener">Read official document</a>`:""}`},
+explore(){return head("Explore","Authorities and topics")+`<div class="row"><input id="q" placeholder="Search updates" value="${E(q)}"><button data-go="1">Search</button></div><div class="row">${["Safety","Guidance","Approval","Quality","Clinical"].map(c=>chip(c,"q",c,c==q)).join("")}</div>`+(q?list(data.filter(u=>(u.title+u.summary+u.category).toLowerCase().includes(q.toLowerCase()))):`<div class="g2">${Object.entries(AUTH).map(([n,a])=>{const c=data.filter(u=>u.authority==n).length;return c?`<button class="tile" style="background:${a[1]}" data-pick="${n}">${n} (${c})</button>`:`<a class="tile" style="background:${a[1]}" href="${a[2]}" target="_blank">${n} website</a>`}).join("")}</div><a class="btn main" href="#compare">Compare authorities</a>`)},
+products(){return head("My products","Text match on names or ingredients")+`<div class="row"><input id="p" placeholder="Product or ingredient"><button data-term="1">Add</button></div><div class="row">${terms.map((t,i)=>chip(t+" ×","del",i,1)).join("")}</div>`+list(data.filter(u=>hits(u).length))},
+actions(){return head("Action inbox","Saved on this device")+`<div class="row">${["Open","In progress","Closed"].map(s=>chip(s,"st",s,s==st)).join("")}<a class="btn" href="#calendar">Calendar</a></div>`+(acts.filter(a=>a.status==st).map(a=>`<div class="card"><h3>${E(a.title)}</h3><small>${E(a.kind)}</small><div class="row"><input aria-label="Owner" placeholder="Owner" data-id="${a.id}" data-f="owner" value="${E(a.owner)}"><input type="date" aria-label="Due date" data-id="${a.id}" data-f="due" value="${E(a.due)}"><select aria-label="Status" data-id="${a.id}" data-f="status">${["Open","In progress","Closed"].map(s=>`<option ${s==a.status?"selected":""}>${s}</option>`).join("")}</select><button data-rm="${a.id}">Delete</button></div></div>`).join("")||"<p>No actions here. Open an update and tap Add action.</p>")},
+calendar(){const y=mon.getFullYear(),m=mon.getMonth(),k=`${y}-${pad(m+1)}`,d=dated();return head(mon.toLocaleString("en",{month:"long",year:"numeric"}),"Deadlines")+`<div class="row"><button data-mon="-1">Previous</button><button data-mon="1">Next</button></div><div class="card g7">${["Mo","Tu","We","Th","Fr","Sa","Su"].map(x=>`<small>${x}</small>`).join("")}${"<i></i>".repeat((new Date(y,m,1).getDay()+6)%7)}${Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>`<span class="${d.some(a=>a.due==k+"-"+pad(i+1))?"on":""}">${i+1}</span>`).join("")}</div>`+d.filter(a=>a.due.startsWith(k)).map(a=>`<div class="card"><h3>${E(a.due)}: ${E(a.title)}</h3><small>${E(a.kind)}</small><div class="row"><a class="btn" href="${gcal(a)}" target="_blank">Add reminder</a></div></div>`).join("")+`<div class="card"><h3>Add a deadline</h3><div class="row"><input id="dt" placeholder="Title"><input id="dd" type="date" aria-label="Date"><select id="dk" aria-label="Type"><option>Comments close</option><option>Takes effect</option><option>Response due</option></select><button data-dl="1">Save deadline</button></div></div>`},
+compare(){return head("Compare authorities","Enter positions from official guidance")+`<div class="row"><input id="tp" aria-label="Topic" value="${E(topic)}"><button data-tp="1">Open topic</button></div>`+["Data at filing","Storage conditions","Shelf-life","Post-approval changes"].map(r=>`<div class="card"><h3>${r}</h3><div class="g3">${["FDA","EMA","PMDA"].map(a=>{const k=topic+"|"+r+"|"+a;return `<label>${a}<textarea rows="4" data-c="${E(k)}">${E(cmp[k])}</textarea></label>`}).join("")}</div></div>`).join("")},
+digest(){return head("Weekly digest",day(-7)+" to "+day())+digest().map(([h,l])=>`<div class="card"><h3>${h} (${l.length})</h3>${l.map(x=>`<p>${E(x)}</p>`).join("")}</div>`).join("")+`<button class="main" data-share="1">Share with team</button>`}};
+function render(){const [p,i]=(location.hash.slice(1)||"home").split("/");$("#m").innerHTML=(V[p]||V.home)(i);$("#n").innerHTML=[["home","Home"],["explore","Explore"],["products","Products"],["actions","Actions"]].map(([h,t])=>`<a href="#${h}" class="${h==p?"sel":""}">${t}</a>`).join("")}
+const add=o=>{acts.unshift({id:Date.now(),owner:"",due:"",status:"Open",kind:"Action",...o});save("acts",acts)};
+$("#m").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.back)return history.back();
+if("auth"in d)auth=d.auth;if("q"in d)q=q==d.q?"":d.q;if(d.go)q=$("#q").value.trim();if(d.st)st=d.st;if(d.mon)mon.setMonth(mon.getMonth()+ +d.mon);if(d.tp)topic=$("#tp").value.trim()||topic;
+if(d.pick){auth=d.pick;location.hash="home";return}
+if(d.add){const u=data[d.add];add({title:u.title});st="Open";location.hash="actions";return}
+if(d.term){const v=$("#p").value.trim();if(v&&!terms.includes(v))terms.push(v);save("terms",terms)}
+if(d.del){terms.splice(d.del,1);save("terms",terms)}
+if(d.rm){acts=acts.filter(a=>a.id!=d.rm);save("acts",acts)}
+if(d.dl){const t=$("#dt").value.trim(),due=$("#dd").value;if(!t||!due)return;add({title:t,due,kind:$("#dk").value})}
+if(d.share){const text=digest().map(([h,l])=>h+"\n"+l.join("\n")).join("\n\n");if(navigator.share)navigator.share({title:"Weekly digest",text}).catch(()=>{});else location.href="mailto:?subject=Weekly%20digest&body="+encodeURIComponent(text.slice(0,1800));return}
+render()};
+$("#m").onchange=e=>{const d=e.target.dataset;if(d.id){acts.find(a=>a.id==d.id)[d.f]=e.target.value;save("acts",acts);if(d.f=="status")render()}};
+$("#m").oninput=e=>{const k=e.target.dataset.c;if(k){cmp[k]=e.target.value;save("cmp",cmp)}};
+window.onhashchange=()=>{render();scrollTo(0,0)};render();
+fetch("updates.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{data=j.items;stamp=j.updated?"Last checked "+j.updated:"Run Update feeds on GitHub to get updates";render()}).catch(()=>{stamp="Could not load updates";render()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

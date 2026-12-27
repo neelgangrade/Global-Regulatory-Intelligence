@@ -1,5 +1,5 @@
 # Global Regulatory Intelligence Monitor
-Installable web app that tracks health authority updates (currently FDA, EMA and MHRA feeds, refreshed daily) and highlights those mentioning your products.
+Android and web app that tracks health authority updates (currently FDA, EMA and MHRA feeds, refreshed daily) and highlights those mentioning your products.
 
 Roadmap: monitoring, repository, company and product database, product-to-regulation matching, targeted alerts.
 
