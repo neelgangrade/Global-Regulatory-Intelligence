@@ -1,6 +1,38 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "items": [
+  {
+   "authority": "MHRA",
+   "title": "Decision: Medical devices given exceptional use authorisations",
+   "link": "https://www.gov.uk/government/publications/medical-devices-given-exceptional-use-authorisations",
+   "summary": "List of manufacturers and their medical devices granted an exemption by MHRA. The list also includes manufacturers whose exemption expired or was cancelled.",
+   "category": "Approval",
+   "date": "2026-12-30"
+  },
+  {
+   "authority": "MHRA",
+   "title": "MHRA colleague recognised in 2027 New Year Honours for services to public health",
+   "link": "https://www.gov.uk/government/news/mhra-colleague-recognised-in-2027-new-year-honours-for-services-to-public-health",
+   "summary": "Dr Caroline Addey has been recognised with an MBE for her exceptional dedication to public health, supporting colleagues, inspiring future scientists and making a difference in the wider community",
+   "category": "Other",
+   "date": "2026-12-30"
+  },
+  {
+   "authority": "MHRA",
+   "title": "Clinical Trials Regulations webinar recordings",
+   "link": "https://www.gov.uk/guidance/clinical-trials-regulations-webinar-recordings",
+   "summary": "Webinar recordings providing information about plans for implementing the new Clinical Trial Regulations.",
+   "category": "Clinical",
+   "date": "2026-12-30"
+  },
+  {
+   "authority": "MHRA",
+   "title": "Corporate report: MHRA Women\u2019s Health Programme 2026-2030",
+   "link": "https://www.gov.uk/government/publications/mhra-womens-health-programme-2026-2030",
+   "summary": "The Women\u2019s Health Programme supports better evidence and regulation of medicines and medical devices to improve health outcomes for women.",
+   "category": "Other",
+   "date": "2026-12-30"
+  },
   {
    "authority": "MHRA",
    "title": "Don't let weight-loss quick fixes be a fast track to dangerous side-effects",
@@ -54,14 +86,6 @@
    "title": "Trenibotulinumtoxin E (Boey) approved for the temporary improvement of frown lines",
    "link": "https://www.gov.uk/government/news/trenibotulinumtoxin-e-boey-approved-for-the-temporary-improvement-of-frown-lines",
    "summary": "The MHRA has approved trenibotulinumtoxinE for the temporary treatment of moderate to severe frown lines between the eyebrows when these have an important psychological impact in adult patients.",
-   "category": "Approval",
-   "date": "2026-12-21"
-  },
-  {
-   "authority": "MHRA",
-   "title": "Decision: Medical devices given exceptional use authorisations",
-   "link": "https://www.gov.uk/government/publications/medical-devices-given-exceptional-use-authorisations",
-   "summary": "List of manufacturers and their medical devices granted an exemption by MHRA. The list also includes manufacturers whose exemption expired or was cancelled.",
    "category": "Approval",
    "date": "2026-12-21"
   },
